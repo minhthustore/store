@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHOP CODE UY TÍN - START MOD & FAKE LAG</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --bg-dark: #121212;
+            --card-bg: #1e1e1e;
+            --primary: #00e676; /* Xanh lá */
+            --danger: #ff3d00; /* Đỏ */
+            --info: #2979ff; /* Xanh dương */
+            --warning: #ffeb3b; /* Vàng */
+            --text: #ffffff;
+            --gray: #b0b0b0;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* --- HEADER --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: #000;
+            border-bottom: 1px solid #333;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .menu-btn { font-size: 24px; cursor: pointer; padding: 5px; user-select: none; }
+        .balance-box {
+            font-weight: bold;
+            color: var(--primary);
+            background: rgba(0, 230, 118, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid var(--primary);
+            font-size: 0.9rem;
+        }
+
+        /* --- SIDEBAR MENU --- */
+        #sidebar {
+            position: fixed; top: 0; left: -260px;
+            width: 260px; height: 100%;
+            background-color: #1a1a1a;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.7);
+            transition: 0.3s ease;
+            z-index: 200;
+            padding-top: 60px;
+            display: flex; flex-direction: column;
+        }
+        #sidebar.active { left: 0; }
+        .close-sidebar { position: absolute; top: 15px; right: 20px; font-size: 30px; cursor: pointer; color: var(--gray); }
+        .nav-item {
+            padding: 15px 25px; border-bottom: 1px solid #333; cursor: pointer;
+            font-weight: 500; color: var(--gray); transition: 0.2s;
+        }
+        .nav-item:hover, .nav-item.active { background-color: #333; color: var(--primary); border-left: 4px solid var(--primary); }
+
+        /* --- OVERLAY --- */
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 150; display: none;
+        }
+
+        /* --- CONTENT SECTIONS --- */
+        .section {
+            display: none; padding: 20px; max-width: 900px; margin: 0 auto; animation: fadeIn 0.4s;
+        }
+        .section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- SHOP GRID --- */
+        .shop-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 600px) { .shop-grid { grid-template-columns: 1fr 1fr; } }
+
+        .product-card {
+            background-color: var(--card-bg); border-radius: 12px; overflow: hidden;
+            border: 1px solid #333; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: flex; flex-direction: column;
+        }
+        .product-img {
+            height: 160px; display: flex; align-items: center; justify-content: center;
+            flex-direction: column; border-bottom: 1px solid #333;
+        }
+        .img-vip { background: linear-gradient(135deg, #2b0000, #5c0000); }
+        .img-lag { background: linear-gradient(135deg, #001a4d, #003366); }
+        .product-img h2 { margin: 0; color: #fff; font-family: 'Courier New', monospace; text-shadow: 0 0 10px currentColor; font-size: 1.8rem; font-weight: bold; }
+        
+        .product-details { padding: 20px; display: flex; flex-direction: column; flex-grow: 1;}
+        .product-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 10px; color: #fff; }
+        .product-price { font-size: 1.3rem; color: #ffeb3b; font-weight: bold; margin: 10px 0; }
+        .sold-counter { color: #888; font-size: 0.8rem; margin-bottom: 15px; }
+        .sold-counter b { color: var(--primary); }
+        .desc-text { color: #aaa; font-size: 0.85rem; margin-bottom: auto; padding-bottom: 15px; line-height: 1.4; }
+
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 6px; font-weight: bold; font-size: 0.95rem; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+        .btn-buy { background-color: var(--danger); color: white; }
+        .btn-buy:hover { background-color: #d50000; transform: scale(1.02); }
+        .btn-buy-blue { background-color: var(--info); color: white; }
+        .btn-buy-blue:hover { background-color: #0056e0; transform: scale(1.02); }
+
+        /* --- GIFTCODE & DEPOSIT SECTION --- */
+        .gift-box {
+            background: #222; padding: 30px; border-radius: 10px; border: 1px solid var(--warning);
+            text-align: center; max-width: 500px; margin: 0 auto 30px auto;
+        }
+        .deposit-box {
+            background: #222; padding: 30px; border-radius: 10px; border: 1px solid var(--primary);
+            text-align: center; max-width: 500px; margin: 0 auto;
+        }
+        .gift-input, .deposit-input, .deposit-select {
+            width: 100%; padding: 12px; background: #333; border: 1px solid #555;
+            color: #fff; border-radius: 5px; margin: 10px 0; font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .deposit-select { cursor: pointer; }
+        .btn-gift { background: var(--warning); color: #000; font-weight: bold; }
+        .btn-gift:hover { background: #ffea00; }
+        .btn-deposit { background: var(--primary); color: #000; font-weight: bold; }
+        .btn-deposit:hover { background: #00b359; }
+
+        /* --- HISTORY LIST --- */
+        .history-item {
+            background: #222; padding: 15px; border-radius: 8px; margin-bottom: 10px;
+            border-left: 4px solid var(--primary); display: flex; justify-content: space-between; align-items: center;
+        }
+        .history-info h4 { margin: 0 0 5px 0; color: #fff; font-size: 1rem; }
+        .history-info span { font-size: 0.8rem; color: #888; }
+        .btn-view {
+            padding: 8px 15px; background: #333; color: var(--primary);
+            border: 1px solid var(--primary); border-radius: 5px; cursor: pointer; font-size: 0.8rem;
+        }
+        .btn-view:hover { background: var(--primary); color: #000; }
+
+        /* --- ADMIN PANEL --- */
+        .admin-login-box {
+            max-width: 400px; margin: 50px auto; background: #222; padding: 30px;
+            border-radius: 10px; border: 1px solid var(--danger); text-align: center;
+        }
+        .admin-dashboard { display: none; } /* Ẩn mặc định, hiện khi login đúng */
+        
+        .admin-box {
+            background: #222; padding: 20px; border-radius: 10px; border: 1px solid #444; margin-bottom: 20px;
+        }
+        .admin-input {
+            width: 100%; padding: 10px; background: #333; border: 1px solid #555;
+            color: white; margin-bottom: 10px; border-radius: 5px; box-sizing: border-box;
+        }
+        .code-list-item {
+            display: flex; flex-direction: column; background: #111; padding: 10px;
+            border-bottom: 1px solid #333; font-family: monospace; font-size: 0.9rem; gap: 5px; margin-bottom: 5px;
+        }
+        .card-request-item {
+             background: #111; padding: 10px; border: 1px solid #333; margin-bottom: 8px; border-radius: 4px;
+        }
+        .code-row-top { display: flex; justify-content: space-between; align-items: center; }
+        .code-limit-badge { background: #333; color: var(--warning); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; border: 1px solid var(--warning); }
+        .code-creator { font-size: 0.8rem; color: #888; font-style: italic; }
+        
+        .btn-admin-action { padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; font-size: 0.8rem; margin-left: 5px; font-weight: bold; }
+        .btn-approve { background: var(--primary); color: #000; }
+        .btn-reject { background: var(--danger); color: #fff; }
+
+        /* --- MODALS --- */
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.8); justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background-color: #222; padding: 25px; border-radius: 10px; width: 90%; max-width: 400px;
+            text-align: center; border: 1px solid #444; box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+        .modal-title { font-size: 1.2rem; margin-bottom: 15px; font-weight: bold; }
+        .modal-btns { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+        .btn-yes { background: var(--primary); color: #000; padding: 10px 30px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;}
+        .btn-no { background: #555; color: #fff; padding: 10px 30px; border: none; border-radius: 5px; cursor: pointer; }
+
+        /* Code Viewer Modal */
+        #code-modal .modal-content { max-width: 800px; height: 80vh; display: flex; flex-direction: column; }
+        #code-display {
+            width: 100%; flex-grow: 1; background: #111; color: #0f0; border: 1px solid #333;
+            padding: 10px; font-family: monospace; font-size: 0.8rem; resize: none; margin-top: 10px;
+            box-sizing: border-box; white-space: pre; overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="menu-btn" onclick="toggleMenu()">☰</div>
+        <div class="balance-box" id="header-balance">0 VNĐ</div>
+    </header>
+
+    <!-- Overlay -->
+    <div id="overlay" onclick="toggleMenu()"></div>
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <div class="close-sidebar" onclick="toggleMenu()">&times;</div>
+        <div class="nav-item active" onclick="showSection('shop')">Trang Chủ / Shop</div>
+        <div class="nav-item" onclick="showSection('giftcode')">Nạp Tiền / Giftcode</div>
+        <div class="nav-item" onclick="showSection('history')">Lịch Sử Mua Hàng</div>
+        <div class="nav-item" onclick="showSection('admin')">Admin Panel</div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- SHOP SECTION -->
+        <div id="shop" class="section active">
+            <div class="shop-grid">
+                <!-- SẢN PHẨM 1 -->
+                <div class="product-card">
+                    <div class="product-img img-vip">
+                        <h2 style="color: var(--danger);">START MOD</h2>
+                        <span style="color: #ffcccc; font-size: 0.8rem; letter-spacing: 2px;">VIP INTERFACE</span>
+                    </div>
+                    <div class="product-details">
+                        <div class="product-title">SOURCE CODE: START MOD VIP</div>
+                        <p class="desc-text">Full Source code HTML/CSS/JS giao diện Mod Menu VIP.</p>
+                        <div class="product-price">50,000 VNĐ</div>
+                        <div class="sold-counter">Đã bán: <b class="fake-sold">1,204</b></div>
+                        <button class="btn btn-buy" onclick="initiateBuy('vip')">MUA NGAY</button>
+                    </div>
+                </div>
+                <!-- SẢN PHẨM 2 -->
+                <div class="product-card">
+                    <div class="product-img img-lag">
+                        <h2 style="color: var(--info);">FAKE LAG</h2>
+                        <span style="color: #cce0ff; font-size: 0.8rem; letter-spacing: 2px;">SHORTCUT IOS</span>
+                    </div>
+                    <div class="product-details">
+                        <div class="product-title">FAKE LAG (SHORTCUT IOS)</div>
+                        <p class="desc-text">Phím tắt iOS giúp tạo ảo giác lag, tối ưu ping.</p>
+                        <div class="product-price">30,000 VNĐ</div>
+                        <div class="sold-counter">Đã bán: <b class="fake-sold">856</b></div>
+                        <button class="btn btn-buy-blue" onclick="initiateBuy('lag')">MUA NGAY</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GIFTCODE & DEPOSIT SECTION -->
+        <div id="giftcode" class="section">
+            
+            <!-- NẠP THẺ FORM -->
+            <div class="deposit-box">
+                <h2 style="color: var(--primary);">NẠP THẺ CÀO</h2>
+                <p>Hệ thống nạp thẻ tự động 24/7.</p>
+                
+                <select id="deposit-telco" class="deposit-select">
+                    <option value="">-- Chọn Nhà Mạng --</option>
+                    <option value="VIETTEL">Viettel</option>
+                    <option value="VINAPHONE">Vinaphone</option>
+                    <option value="MOBIFONE">Mobifone</option>
+                </select>
+
+                <select id="deposit-amount" class="deposit-select">
+                    <option value="">-- Chọn Mệnh Giá --</option>
+                    <option value="10000">10,000 VNĐ</option>
+                    <option value="20000">20,000 VNĐ</option>
+                    <option value="50000">50,000 VNĐ</option>
+                    <option value="100000">100,000 VNĐ</option>
+                    <option value="200000">200,000 VNĐ</option>
+                    <option value="500000">500,000 VNĐ</option>
+                </select>
+
+                <input type="text" id="deposit-serial" class="deposit-input" placeholder="Số Serial thẻ">
+                <input type="text" id="deposit-code" class="deposit-input" placeholder="Mã thẻ">
+                
+                <button class="btn btn-deposit" onclick="submitCardDeposit()">NẠP THẺ</button>
+            </div>
+
+            <br>
+
+            <!-- GIFTCODE FORM -->
+            <div class="gift-box">
+                <h2 style="color: var(--warning);">NHẬP GIFTCODE</h2>
+                <p>Nhập mã code để nhận tiền vào tài khoản ngay lập tức.</p>
+                <input type="text" id="user-gift-input" class="gift-input" placeholder="NHẬP MÃ TẠI ĐÂY...">
+                <button class="btn btn-gift" onclick="redeemGiftCode()">NHẬN QUÀ</button>
+            </div>
+        </div>
+
+        <!-- HISTORY SECTION -->
+        <div id="history" class="section">
+            <h2 style="color: var(--primary); border-bottom: 1px solid #333; padding-bottom: 10px;">LỊCH SỬ GIAO DỊCH</h2>
+            <div id="history-list"></div>
+        </div>
+
+        <!-- ADMIN SECTION -->
+        <div id="admin" class="section">
+            
+            <!-- ADMIN LOGIN FORM -->
+            <div id="admin-login" class="admin-login-box">
+                <h2 style="color: var(--danger);">ADMIN LOGIN</h2>
+                <p>Vui lòng nhập Key Admin để truy cập.</p>
+                <input type="password" id="admin-key-input" class="admin-input" placeholder="Nhập Key Admin...">
+                <button class="btn" style="background: var(--danger); color: white;" onclick="checkAdminLogin()">ĐĂNG NHẬP</button>
+            </div>
+
+            <!-- ADMIN DASHBOARD (Hidden until logged in) -->
+            <div id="admin-dashboard" class="admin-dashboard">
+                <h2 style="color: var(--primary); text-align: center; margin-bottom: 30px;">BẢNG ĐIỀU KHIỂN ADMIN</h2>
+
+                <!-- 1. Quản lý duyệt thẻ -->
+                <div class="admin-box">
+                    <h3 style="color: var(--info);">QUẢN LÝ THẺ NẠP (PENDING)</h3>
+                    <p>Danh sách thẻ chờ duyệt:</p>
+                    <div id="admin-card-list" style="max-height: 250px; overflow-y: auto;">
+                        <!-- List Generated JS -->
+                    </div>
+                </div>
+
+                <!-- 2. Tạo Thẻ Cào Ảo -->
+                <div class="admin-box">
+                    <h3 style="color: #ff9800;">TẠO THẺ CÀO (AUTO VALID)</h3>
+                    <p>Tạo thẻ có thông tin cụ thể để người dùng nạp thành công ngay.</p>
+                    <select id="create-card-telco" class="admin-input">
+                        <option value="VIETTEL">Viettel</option>
+                        <option value="VINAPHONE">Vinaphone</option>
+                        <option value="MOBIFONE">Mobifone</option>
+                    </select>
+                    <input type="number" id="create-card-amount" class="admin-input" placeholder="Mệnh giá (VD: 50000)">
+                    <input type="text" id="create-card-code" class="admin-input" placeholder="Mã thẻ (VD: 123456)">
+                    <input type="text" id="create-card-serial" class="admin-input" placeholder="Serial (VD: 987654)">
+                    <button class="btn" style="background: #ff9800; color: #000;" onclick="adminCreateValidCard()">TẠO THẺ</button>
+                    
+                    <div style="margin-top: 15px;">
+                        <h4>Danh sách thẻ Ảo đang hoạt động:</h4>
+                        <div id="active-valid-cards" style="font-family:monospace; font-size:0.8rem; color:#aaa;"></div>
+                    </div>
+                </div>
+
+                <!-- 3. Tạo Giftcode -->
+                <div class="admin-box">
+                    <h3 style="color: var(--warning);">TẠO GIFTCODE TIỀN</h3>
+                    <p>Điền thông tin để tạo mã Giftcode:</p>
+                    
+                    <input type="number" id="create-code-amount" class="admin-input" placeholder="Số tiền (VD: 100000)">
+                    <input type="text" id="create-code-creator" class="admin-input" placeholder="Tên người tạo (VD: Admin Huy)">
+                    <input type="number" id="create-code-limit" class="admin-input" placeholder="Số lượt nhập (VD: 10)">
+                    <input type="password" id="create-code-key" class="admin-input" placeholder="Key xác thực (TAOCODESTORE)">
+                    
+                    <button class="btn" style="background: var(--warning); color: #000;" onclick="adminCreateCode()">TẠO CODE</button>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4>Danh sách Code đang hoạt động:</h4>
+                        <div id="active-codes-list" style="max-height: 200px; overflow-y: auto;">
+                            <!-- List generated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Cộng tiền trực tiếp -->
+                <div class="admin-box">
+                    <h3 style="color: var(--danger);">CỘNG TIỀN TRỰC TIẾP</h3>
+                    <input type="number" id="admin-money-input" class="admin-input" placeholder="Nhập số tiền...">
+                    <button class="btn" style="background: var(--primary); color: #000;" onclick="adminAddMoneyDirect()">CỘNG NGAY</button>
+                </div>
+
+                <button class="btn" style="background: #333; border: 1px solid #555; margin-top: 20px;" onclick="adminLogout()">ĐĂNG XUẤT</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CONFIRM BUY MODAL -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">XÁC NHẬN THANH TOÁN</div>
+            <p>Bạn muốn mua <b id="confirm-name" style="color: white;">...</b>?</p>
+            <p>Giá: <b id="confirm-price" style="color: #ffeb3b;">...</b></p>
+            <div class="modal-btns">
+                <button class="btn-yes" onclick="processPayment()">CÓ</button>
+                <button class="btn-no" onclick="closeModal('confirm-modal')">KHÔNG</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION MODAL -->
+    <div id="alert-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title" id="alert-title">THÔNG BÁO</div>
+            <p id="alert-msg">Nội dung thông báo</p>
+            <div class="modal-btns">
+                <button class="btn-no" style="background: #333;" onclick="closeModal('alert-modal')">ĐÓNG</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW CODE MODAL -->
+    <div id="code-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title" style="color: var(--primary);">NỘI DUNG ĐƠN HÀNG</div>
+            <textarea id="code-display" readonly></textarea>
+            <div class="modal-btns">
+                <button class="btn-yes" onclick="copyCode()">COPY TOÀN BỘ</button>
+                <button class="btn-no" onclick="closeModal('code-modal')">ĐÓNG</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DỮ LIỆU SẢN PHẨM ---
+        // ĐÂY LÀ ĐOẠN CODE START MOD BẠN YÊU CẦU:
+        const REAL_FULL_CODE = `<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>START MOD - VIP INTERFACE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap');
+
+        :root {
+            --primary-red: #ff0000;
+            --secondary-red: #b30000;
+            --background-dark: #1a1a1a;
+            --panel-bg: #222;
+            --text-light: #f0f0f0;
+            --text-gray: #aaa;
+            --border-glow: rgba(255, 0, 0, 0.5);
+            --switch-green: #4cd137;
+            --hover-red: #cc0000;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-dark);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; /* Prevent scroll for the main view */
+            position: relative;
+        }
+
+        /* Global button style */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-transform: uppercase;
+        }
+        .btn-primary {
+            background-color: var(--primary-red);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: var(--hover-red);
+        }
+        .btn-secondary {
+            background-color: #444;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #555;
+        }
+
+        /* Input fields */
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        input[type="range"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin: 8px 0;
+            background-color: #333;
+            border: 1px solid #555;
+            border-radius: 4px;
+            color: var(--text-light);
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 4px;
+            background: var(--primary-red);
+            outline: none;
+            opacity: 0.7;
+            transition: opacity .2s;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--primary-red);
+            cursor: pointer;
+            border: 2px solid white;
+        }
+
+        /* Main Container for Start Screen */
+        #main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Start Screen */
+        #start-screen {
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            z-index: 10;
+        }
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5rem; /* Larger as in image */
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 0 20px var(--primary-red), 0 0 40px var(--primary-red);
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-gray);
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+        .version {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            margin-top: 15px;
+        }
+        .cursor-pointer {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/><path d="M11 7h2v6h-2z"/><path d="M11 15h2v2h-2z"/></svg>') no-repeat center center; /* A generic pointer icon */
+            background-size: contain;
+            animation: bounceCursor 1.5s infinite ease-in-out;
+            margin-left: 200px; /* Position it to the right of text */
+            margin-top: -80px;
+        }
+        @keyframes bounceCursor {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Login and Mod Menu Layout (Side-by-side) */
+        #content-wrapper {
+            display: none; /* Hidden by default */
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            width: 800px; /* Adjust as needed */
+            max-width: 90vw;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 2px solid var(--primary-red);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 0 15px var(--border-glow);
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .panel-header {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            text-align: center;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        /* MOD MENU specifics */
+        .mod-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+        }
+        .mod-item:last-of-type { border-bottom: none; }
+        .mod-item span { font-size: 1rem; }
+
+        /* Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 45px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #555;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            -webkit-transition: .4s;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--switch-green); }
+        input:checked + .slider:before {
+            -webkit-transform: translateX(20px);
+            -ms-transform: translateX(20px);
+            transform: translateX(20px);
+        }
+
+        /* Success Alert */
+        #success-alert {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            color: black;
+            width: 300px;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.7);
+            z-index: 1001;
+            border: 2px solid var(--primary-red);
+        }
+        #success-alert h3 { margin: 0 0 10px 0; font-size: 1.4rem; font-weight: bold; color: var(--primary-red); }
+        #success-alert p { font-size: 0.95rem; line-height: 1.5; margin: 8px 0; color: #333; }
+        .success-close-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 8px 20px;
+            background: var(--primary-red);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .success-close-btn:hover { background-color: var(--hover-red); }
+
+        /* Admin Panel */
+        #admin-panel {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            padding: 30px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            flex-direction: column;
+            align-items: center;
+        }
+        #admin-panel h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary-red);
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px var(--border-glow);
+        }
+        .admin-controls {
+            background: #2b2d42;
+            padding: 25px;
+            border-radius: 10px;
+            width: 400px;
+            max-width: 90%;
+            margin-bottom: 30px;
+            border: 1px solid #444;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        #admin-table {
+            width: 600px;
+            max-width: 95%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        #admin-table th, #admin-table td {
+            border: 1px solid #444;
+            padding: 12px;
+            text-align: left;
+        }
+        #admin-table th {
+            background: #333;
+            color: var(--primary-red);
+            font-family: 'Roboto', sans-serif;
+            font-weight: bold;
+        }
+        #admin-table td {
+            background: #222;
+        }
+        .delete-btn {
+            background: #660000;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .delete-btn:hover { background: #990000; }
+
+        .admin-open-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.1);
+            font-size: 0.8rem;
+            cursor: pointer;
+            z-index: 10000;
+        }
+        .admin-open-btn:hover {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Media Queries for Responsiveness */
+        @media (max-width: 768px) {
+            .logo-text { font-size: 3rem; }
+            .subtitle { font-size: 1rem; }
+            #content-wrapper {
+                grid-template-columns: 1fr;
+                width: 95%;
+                gap: 20px;
+            }
+            .panel { padding: 20px; }
+            #admin-panel { padding: 15px; }
+            .admin-controls { width: 95%; }
+            #admin-table { width: 95%; }
+            .cursor-pointer { display: none; } /* Hide cursor on small screens */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="main-container">
+        <div id="start-screen" onclick="showLoginScreen()">
+            <div class="logo-text">START MOD</div>
+            <div class="subtitle">STAN - VIP INTERFACE</div>
+            <div class="version">☍ 88835</div>
+            <div class="cursor-pointer"></div>
+        </div>
+    </div>
+
+    <div id="content-wrapper">
+        <div id="login-panel" class="panel">
+            <div class="panel-header">MODAL - INVERT</div>
+            <input type="text" id="login-user" placeholder="User Name">
+            <input type="password" id="login-key" placeholder="License Key">
+            <button class="btn btn-primary" onclick="handleLogin()">LOGIN</button>
+        </div>
+
+        <div id="mod-menu-panel" class="panel">
+            <div class="panel-header">MOD MENU</div>
+            
+            <div class="mod-item">
+                <span>AIMBODY (Giữ nguyên)</span>
+                <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="mod-item">
+                <span>MAGIC BULLET (Đạn đuổi)</span>
+                <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="mod-item">
+                <span>SPEED HACK X8</span>
+                <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+
+            <div class="mod-item" style="flex-direction: column; align-items: flex-start;">
+                <span>AIM RADIUS</span>
+                <input type="range" min="0" max="100" value="50">
+            </div>
+            <div class="mod-item">
+                <span>ESP LINE</span>
+                <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="mod-item">
+                <span>ESP BOX</span>
+                <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+            <div class="mod-item">
+                <span>HEADSHOT RATE</span>
+                <input type="range" min="0" max="100" value="70">
+            </div>
+
+            <button class="btn btn-secondary" onclick="logout()">LOGOUT</button>
+        </div>
+    </div>
+
+    <div id="success-alert">
+        <h3>THÀNH CÔNG!</h3>
+        <p id="alert-username-time"></p>
+        <p>Vui lòng <b>không</b>:<br>
+           [Chia sẻ key cho người khác]<br>
+           [Sử dụng trên 2 thiết bị trở lên]<br>
+           [Gỡ game cài lại nếu không cần thiết]</p>
+        <div class="success-close-btn" onclick="hideSuccessAlert()">OK</div>
+    </div>
+
+    <button class="admin-open-btn" onclick="toggleAdminPanel()">ADMIN</button>
+    <div id="admin-panel">
+        <h1>ADMIN CONTROL PANEL</h1>
+        <div class="admin-controls">
+            <input type="text" id="adm-user" placeholder="User Name">
+            <input type="text" id="adm-key" placeholder="License Key">
+            <input type="number" id="adm-hours" placeholder="Usage Hours (e.g., 708)">
+            <button class="btn btn-primary" onclick="adminAddUser()">CREATE ACCOUNT</button>
+            <button class="btn btn-secondary" style="margin-top: 10px;" onclick="toggleAdminPanel()">CLOSE ADMIN</button>
+        </div>
+        <table id="admin-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Key</th>
+                    <th>Hours</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="admin-tbody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // --- GLOBAL FUNCTIONS & INITIALIZATION ---
+
+        function getDatabase() {
+            return JSON.parse(localStorage.getItem('mod_db')) || [];
+        }
+
+        function saveDatabase(db) {
+            localStorage.setItem('mod_db', JSON.stringify(db));
+        }
+
+        // --- START SCREEN LOGIC ---
+        function showLoginScreen() {
+            document.getElementById('main-container').style.display = 'none';
+            document.getElementById('content-wrapper').style.display = 'grid';
+            // Initially hide mod menu, show login
+            document.getElementById('login-panel').style.display = 'flex';
+            document.getElementById('mod-menu-panel').style.display = 'none';
+        }
+
+        // --- LOGIN LOGIC ---
+        function handleLogin() {
+            const user = document.getElementById('login-user').value;
+            const key = document.getElementById('login-key').value;
+            const db = getDatabase();
+
+            const account = db.find(acc => acc.user === user && acc.key === key);
+
+            if (account) {
+                document.getElementById('login-panel').style.display = 'none';
+                document.getElementById('mod-menu-panel').style.display = 'flex';
+                
+                // Update success alert content
+                document.getElementById('alert-username-time').innerHTML = 
+                    \`[\${account.user}] VIP của bạn còn:<br><b>\${account.hours} giờ và 00 phút</b>\`;
+                document.getElementById('success-alert').style.display = 'block';
+            } else {
+                alert("Sai tài khoản hoặc Key không hợp lệ!");
+            }
+        }
+
+        function hideSuccessAlert() {
+            document.getElementById('success-alert').style.display = 'none';
+        }
+
+        function logout() {
+            location.reload(); // Simple reload to go back to start screen
+        }
+
+        // --- ADMIN PANEL LOGIC ---
+        function toggleAdminPanel() {
+            const adminPanel = document.getElementById('admin-panel');
+            if (adminPanel.style.display === 'flex') {
+                adminPanel.style.display = 'none';
+            } else {
+                adminPanel.style.display = 'flex';
+                renderAdminTable(); // Refresh table when opening
+            }
+        }
+
+        function adminAddUser() {
+            const user = document.getElementById('adm-user').value;
+            const key = document.getElementById('adm-key').value;
+            const hours = parseInt(document.getElementById('adm-hours').value);
+
+            if (!user || !key || isNaN(hours) || hours <= 0) {
+                alert("Vui lòng nhập đầy đủ và chính xác thông tin (giờ phải là số dương)!");
+                return;
+            }
+
+            let db = getDatabase();
+            db.push({ user, key, hours });
+            saveDatabase(db);
+
+            alert("Tài khoản đã được tạo thành công!");
+            document.getElementById('adm-user').value = '';
+            document.getElementById('adm-key').value = '';
+            document.getElementById('adm-hours').value = '';
+            renderAdminTable();
+        }
+
+        function adminDeleteUser(index) {
+            if (confirm("Bạn có chắc chắn muốn xóa tài khoản này?")) {
+                let db = getDatabase();
+                db.splice(index, 1);
+                saveDatabase(db);
+                renderAdminTable();
+            }
+        }
+
+        function renderAdminTable() {
+            const db = getDatabase();
+            const tbody = document.getElementById('admin-tbody');
+            tbody.innerHTML = ''; // Clear existing rows
+
+            db.forEach((account, index) => {
+                const row = tbody.insertRow();
+                row.innerHTML = \`
+                    <td>\${account.user}</td>
+                    <td>\${account.key}</td>
+                    <td>\${account.hours}</td>
+                    <td><button class="delete-btn" onclick="adminDeleteUser(\${index})">Delete</button></td>
+                \`;
+            });
+        }
+    <\/script>
+</body>
+</html>`;
+
+        const CODE_FAKE_LAG = `LINK SHORTCUT ICLOUD:\nhttps://www.icloud.com/shortcuts/7078b92819ad486d9976da9a3b6265ea\n\nHDSD: Copy link dán vào Safari.`;
+
+        const PRODUCTS = {
+            'vip': { name: 'SOURCE CODE START MOD VIP', price: 50000, content: REAL_FULL_CODE },
+            'lag': { name: 'FAKE LAG SHORTCUT IOS', price: 30000, content: CODE_FAKE_LAG }
+        };
+
+        // --- HỆ THỐNG DỮ LIỆU ---
+        let balance = parseInt(localStorage.getItem('shop_balance')) || 0;
+        let history = JSON.parse(localStorage.getItem('shop_history')) || [];
+        // Giftcode: [{code, amount, creator, limit}]
+        let giftcodes = JSON.parse(localStorage.getItem('shop_giftcodes')) || [];
+        
+        // Thẻ cào chờ duyệt: [{id, telco, amount, code, serial, status: 'pending'}]
+        let cardRequests = JSON.parse(localStorage.getItem('shop_card_requests')) || [];
+        
+        // Thẻ cào "Ảo" (Admin tạo sẵn, nhập là đúng): [{telco, code, serial, amount}]
+        let validCards = JSON.parse(localStorage.getItem('shop_valid_cards')) || [];
+
+        let currentItemKey = null;
+
+        window.onload = function() {
+            updateBalanceUI();
+            renderHistory();
+            startFakeSoldCounter();
+            // Nếu đã login admin trước đó (demo đơn giản không lưu session session lâu dài, chỉ render nếu cần)
+        };
+
+        // --- UI & NAV ---
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            if (sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+                overlay.style.display = 'none';
+            } else {
+                sidebar.classList.add('active');
+                overlay.style.display = 'block';
+            }
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            const items = document.querySelectorAll('.nav-item');
+            if(sectionId === 'shop') items[0].classList.add('active');
+            if(sectionId === 'giftcode') items[1].classList.add('active');
+            if(sectionId === 'history') items[2].classList.add('active');
+            if(sectionId === 'admin') items[3].classList.add('active');
+            toggleMenu();
+        }
+
+        function updateBalanceUI() {
+            document.getElementById('header-balance').innerText = balance.toLocaleString('vi-VN') + ' VNĐ';
+            localStorage.setItem('shop_balance', balance);
+        }
+
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+
+        function startFakeSoldCounter() {
+            document.querySelectorAll('.fake-sold').forEach(el => {
+                let count = parseInt(el.innerText.replace(/,/g, ''));
+                setInterval(() => { if(Math.random() > 0.6) { count++; el.innerText = count.toLocaleString(); } }, 4000);
+            });
+        }
+
+        function showAlert(title, msg) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-msg').innerText = msg;
+            const titleEl = document.getElementById('alert-title');
+            titleEl.style.color = title === "Thất Bại!" ? 'red' : 'var(--primary)';
+            document.getElementById('alert-modal').style.display = 'flex';
+        }
+
+        // --- MUA HÀNG ---
+        function initiateBuy(key) {
+            currentItemKey = key;
+            const p = PRODUCTS[key];
+            document.getElementById('confirm-name').innerText = p.name;
+            document.getElementById('confirm-price').innerText = p.price.toLocaleString('vi-VN') + " VNĐ";
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+
+        function processPayment() {
+            closeModal('confirm-modal');
+            const p = PRODUCTS[currentItemKey];
+            if (balance >= p.price) {
+                balance -= p.price;
+                updateBalanceUI();
+                history.unshift({ id: 'ORD'+Date.now(), name: p.name, time: new Date().toLocaleString('vi-VN'), code: p.content });
+                localStorage.setItem('shop_history', JSON.stringify(history));
+                renderHistory();
+                showAlert("Thành Công!", "Đã mua hàng thành công. Vào Lịch Sử để lấy code.");
+            } else {
+                showAlert("Thất Bại!", "Số dư không đủ. Vui lòng nạp thêm tiền.");
+            }
+        }
+
+        // --- LỊCH SỬ & COPY ---
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            list.innerHTML = history.length ? '' : '<p style="color:#666;text-align:center;">Chưa có đơn hàng nào.</p>';
+            history.forEach((item, i) => {
+                list.innerHTML += `
+                    <div class="history-item">
+                        <div class="history-info"><h4>${item.name}</h4><span>${item.time}</span></div>
+                        <button class="btn-view" onclick="viewCode(${i})">XEM CODE</button>
+                    </div>`;
+            });
+        }
+        function viewCode(i) {
+            document.getElementById('code-display').value = history[i].code;
+            document.getElementById('code-modal').style.display = 'flex';
+        }
+        function copyCode() {
+            const el = document.getElementById("code-display");
+            el.select(); document.execCommand("copy");
+            alert("Đã copy toàn bộ!");
+        }
+
+        // --- SYSTEM: NẠP THẺ (USER) ---
+        function submitCardDeposit() {
+            const telco = document.getElementById('deposit-telco').value;
+            const amount = parseInt(document.getElementById('deposit-amount').value);
+            const serial = document.getElementById('deposit-serial').value.trim();
+            const code = document.getElementById('deposit-code').value.trim();
+
+            if (!telco || !amount || !serial || !code) {
+                showAlert("Lỗi", "Vui lòng nhập đầy đủ thông tin thẻ!");
+                return;
+            }
+
+            // 1. Kiểm tra xem thẻ có trong danh sách "Thẻ Ảo" (Admin tạo sẵn) không?
+            const validIndex = validCards.findIndex(c => 
+                c.telco === telco && c.code === code && c.serial === serial && parseInt(c.amount) === amount
+            );
+
+            if (validIndex !== -1) {
+                // Thẻ đúng -> Cộng tiền ngay
+                balance += amount;
+                updateBalanceUI();
+                // Xóa thẻ khỏi danh sách valid
+                validCards.splice(validIndex, 1);
+                localStorage.setItem('shop_valid_cards', JSON.stringify(validCards));
+                
+                showAlert("Thành Công!", `Nạp thẻ thành công! Cộng ${amount.toLocaleString()} VNĐ.`);
+                
+                // Clear inputs
+                document.getElementById('deposit-serial').value = '';
+                document.getElementById('deposit-code').value = '';
+                return;
+            }
+
+            // 2. Nếu không phải thẻ ảo -> Đưa vào danh sách chờ duyệt (Pending)
+            const request = {
+                id: 'REQ-' + Date.now(),
+                telco: telco,
+                amount: amount,
+                serial: serial,
+                code: code,
+                time: new Date().toLocaleString('vi-VN')
+            };
+
+            cardRequests.push(request);
+            localStorage.setItem('shop_card_requests', JSON.stringify(cardRequests));
+
+            showAlert("Đang Xử Lý", "Thẻ đã được gửi lên hệ thống. Vui lòng chờ Admin duyệt (giả lập).");
+            document.getElementById('deposit-serial').value = '';
+            document.getElementById('deposit-code').value = '';
+        }
+
+        // --- SYSTEM: GIFTCODE (USER) ---
+        function redeemGiftCode() {
+            const input = document.getElementById('user-gift-input');
+            const code = input.value.trim();
+
+            if (!code) { showAlert("Lỗi", "Vui lòng nhập mã!"); return; }
+
+            const codeIndex = giftcodes.findIndex(c => c.code === code);
+
+            if (codeIndex !== -1) {
+                const gift = giftcodes[codeIndex];
+                balance += gift.amount;
+                if (typeof gift.limit === 'undefined') gift.limit = 1;
+                gift.limit -= 1;
+                if (gift.limit <= 0) {
+                    giftcodes.splice(codeIndex, 1);
+                } else {
+                    giftcodes[codeIndex] = gift;
+                }
+                localStorage.setItem('shop_giftcodes', JSON.stringify(giftcodes));
+                updateBalanceUI();
+                // Nếu đang mở admin thì refresh list
+                if(document.getElementById('admin-dashboard').style.display === 'block') renderActiveCodes();
+
+                showAlert("Thành Công!", `Bạn đã nhận được ${gift.amount.toLocaleString()} VNĐ!`);
+                input.value = '';
+            } else {
+                showAlert("Thất Bại!", "Mã Code không đúng hoặc đã hết lượt sử dụng.");
+            }
+        }
+
+        // --- SYSTEM: ADMIN PANEL ---
+        
+        function checkAdminLogin() {
+            const key = document.getElementById('admin-key-input').value;
+            if (key === "ADMINVIP") {
+                document.getElementById('admin-login').style.display = 'none';
+                document.getElementById('admin-dashboard').style.display = 'block';
+                renderActiveCodes();
+                renderCardRequests();
+                renderValidCards();
+            } else {
+                alert("Key Admin không đúng!");
+            }
+        }
+
+        function adminLogout() {
+            document.getElementById('admin-dashboard').style.display = 'none';
+            document.getElementById('admin-login').style.display = 'block';
+            document.getElementById('admin-key-input').value = '';
+        }
+
+        // --- ADMIN: QUẢN LÝ DUYỆT THẺ ---
+        function renderCardRequests() {
+            const list = document.getElementById('admin-card-list');
+            if (cardRequests.length === 0) {
+                list.innerHTML = '<div style="color:#666; text-align:center;">Không có thẻ chờ duyệt.</div>';
+                return;
+            }
+            let html = '';
+            cardRequests.forEach((req, index) => {
+                html += `
+                <div class="card-request-item">
+                    <div class="code-row-top">
+                        <span style="color: var(--primary);">${req.telco} - ${req.amount.toLocaleString()}đ</span>
+                        <span style="font-size: 0.8rem; color:#888;">${req.time}</span>
+                    </div>
+                    <div style="font-size: 0.8rem; margin: 5px 0;">
+                        Code: ${req.code}<br>Serial: ${req.serial}
+                    </div>
+                    <div style="text-align: right;">
+                        <button class="btn-admin-action btn-approve" onclick="adminApproveCard(${index})">DUYỆT</button>
+                        <button class="btn-admin-action btn-reject" onclick="adminRejectCard(${index})">HỦY</button>
+                    </div>
+                </div>`;
+            });
+            list.innerHTML = html;
+        }
+
+        function adminApproveCard(index) {
+            const req = cardRequests[index];
+            balance += req.amount; // Cộng tiền vào hệ thống (giả lập là cộng cho user)
+            updateBalanceUI();
+            
+            // Xóa khỏi danh sách
+            cardRequests.splice(index, 1);
+            localStorage.setItem('shop_card_requests', JSON.stringify(cardRequests));
+            renderCardRequests();
+            alert(`Đã duyệt thẻ ${req.telco} ${req.amount}! Tiền đã cộng.`);
+        }
+
+        function adminRejectCard(index) {
+            if(confirm("Bạn muốn hủy thẻ này?")) {
+                cardRequests.splice(index, 1);
+                localStorage.setItem('shop_card_requests', JSON.stringify(cardRequests));
+                renderCardRequests();
+            }
+        }
+
+        // --- ADMIN: TẠO THẺ ẢO (VALID CARD) ---
+        function adminCreateValidCard() {
+            const telco = document.getElementById('create-card-telco').value;
+            const amount = parseInt(document.getElementById('create-card-amount').value);
+            const code = document.getElementById('create-card-code').value.trim();
+            const serial = document.getElementById('create-card-serial').value.trim();
+
+            if (!amount || !code || !serial) {
+                alert("Vui lòng nhập đầy đủ Code, Serial, Mệnh giá");
+                return;
+            }
+
+            validCards.push({ telco, amount, code, serial });
+            localStorage.setItem('shop_valid_cards', JSON.stringify(validCards));
+            
+            renderValidCards();
+            alert("Đã tạo thẻ ảo thành công! Người dùng nhập đúng thông tin này sẽ được cộng tiền.");
+            
+            // Clear
+            document.getElementById('create-card-code').value = '';
+            document.getElementById('create-card-serial').value = '';
+        }
+
+        function renderValidCards() {
+            const div = document.getElementById('active-valid-cards');
+            if (validCards.length === 0) {
+                div.innerHTML = "Chưa có thẻ ảo nào.";
+                return;
+            }
+            let html = '';
+            validCards.forEach(c => {
+                html += `[${c.telco}] ${c.amount} - C:${c.code} / S:${c.serial}<br>`;
+            });
+            div.innerHTML = html;
+        }
+
+        // --- ADMIN: GIFTCODE & MONEY ---
+        function adminCreateCode() {
+            const amount = parseInt(document.getElementById('create-code-amount').value);
+            const creator = document.getElementById('create-code-creator').value.trim();
+            const limit = parseInt(document.getElementById('create-code-limit').value);
+            const keyAuth = document.getElementById('create-code-key').value;
+
+            if (keyAuth !== "TAOCODESTORE") {
+                alert("Key xác thực sai! Không thể tạo code.");
+                return;
+            }
+
+            if (isNaN(amount) || amount <= 0 || !creator || isNaN(limit)) {
+                alert("Thông tin không hợp lệ.");
+                return;
+            }
+
+            const randomCode = 'GIFT-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+            giftcodes.push({ code: randomCode, amount: amount, creator: creator, limit: limit });
+            localStorage.setItem('shop_giftcodes', JSON.stringify(giftcodes));
+            
+            renderActiveCodes();
+            alert(`Đã tạo: ${randomCode}`);
+            document.getElementById('create-code-amount').value = '';
+        }
+
+        function renderActiveCodes() {
+            const list = document.getElementById('active-codes-list');
+            if (giftcodes.length === 0) {
+                list.innerHTML = '<div style="color:#666; padding:10px;">Không có mã nào đang hoạt động.</div>';
+                return;
+            }
+            let html = '';
+            giftcodes.forEach(c => {
+                const limit = (typeof c.limit !== 'undefined') ? c.limit : 1;
+                html += `<div class="code-list-item">
+                            <div class="code-row-top">
+                                <span style="color: var(--primary); font-weight:bold;">${c.code}</span>
+                                <span style="color: #fff;">${c.amount.toLocaleString()} đ</span>
+                            </div>
+                            <div class="code-row-top" style="margin-top:5px;">
+                                <div class="code-creator">Người tạo: ${c.creator}</div>
+                                <div class="code-limit-badge">Còn: ${limit} lượt</div>
+                            </div>
+                         </div>`;
+            });
+            list.innerHTML = html;
+        }
+
+        function adminAddMoneyDirect() {
+            const amount = parseInt(document.getElementById('admin-money-input').value);
+            if (!isNaN(amount) && amount > 0) {
+                balance += amount;
+                updateBalanceUI();
+                alert(`Đã cộng ${amount.toLocaleString()} VNĐ.`);
+                document.getElementById('admin-money-input').value = '';
+            } else {
+                alert("Số tiền không hợp lệ.");
+            }
+        }
+    </script>
+</body>
+</html>
